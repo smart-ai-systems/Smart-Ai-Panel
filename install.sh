@@ -29,9 +29,9 @@
 set -euo pipefail
 
 # ── release this script installs (rewritten on every release) ──────────────
-VERSION_DEFAULT="2.7.8"
-SHA_PROD_DEFAULT="2b508db9fef1cc5e98a8cbd250303afb434fef9aeb4243e444f672008e6ffc6e"
-SHA_TRIAL_DEFAULT="833784cfd6c8a90982bd3eee6547550c9d6c22fdfc5abe1c3988897882ca515f"
+VERSION_DEFAULT="2.7.9"
+SHA_PROD_DEFAULT="70744ff20087ef0ad3ecd7deeb48f8119e7446d3d5b4e0ded5ce4b6aa1c47a13"
+SHA_TRIAL_DEFAULT="4a8b80264c4c3dd73ea98ce70587c3679918841f1c91361a2bb3ad1a9d3f368d"
 # The YouTube-login helper is a separate Python service the panel proxies to
 # on loopback. It is pinned by checksum like the binary, but it is optional:
 # if it is missing the panel still runs and only that one page is unusable.
@@ -159,8 +159,10 @@ if ! id -u "$SVC_USER" >/dev/null 2>&1; then
     useradd -r -s /usr/sbin/nologin "$SVC_USER" 2>/dev/null \
         || useradd -r -s /sbin/nologin "$SVC_USER"
 fi
-install -d -o "$SVC_USER" -g "$SVC_USER" \
-    "$DIR" "$DIR/bin" "$DIR/config" "$DIR/data" "$DIR/logs" "$DIR/web"
+install -d -o "$SVC_USER" -g "$SVC_USER" "$DIR" "$DIR/bin" "$DIR/web"
+# The database (line passwords, sessions), its backups, the config and the
+# logs are for the panel's own user only.
+install -d -m 0700 -o "$SVC_USER" -g "$SVC_USER" "$DIR/config" "$DIR/data" "$DIR/logs"
 
 # ── 3. binary ─────────────────────────────────────────────────────────────
 say "Downloading $BIN $VERSION"
@@ -340,6 +342,7 @@ RestartSec=3
 LimitNOFILE=65536
 NoNewPrivileges=true
 PrivateTmp=true
+UMask=0077
 
 [Install]
 WantedBy=multi-user.target
