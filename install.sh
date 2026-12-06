@@ -29,9 +29,9 @@
 set -euo pipefail
 
 # ── release this script installs (rewritten on every release) ──────────────
-VERSION_DEFAULT="2.7.16"
-SHA_PROD_DEFAULT="830db84ce4e0a83adfd0f9ea99543391c6bc2cebdf9028c0c5b8e84fbf3b12e0"
-SHA_TRIAL_DEFAULT="0ed981463fd789b65fce3d14965407e160ad1f85d9ee21c094aa1f9b48484e39"
+VERSION_DEFAULT="2.7.18"
+SHA_PROD_DEFAULT="3fabded5e395c58a6cf066b3cc682bb33707331ff52fc6856b04e0904ef644af"
+SHA_TRIAL_DEFAULT="66fc9f2482e13092876b3cbd5d7b424f966b6fc351754c88e150f02c0385fa37"
 # The YouTube-login helper is a separate Python service the panel proxies to
 # on loopback. It is pinned by checksum like the binary, but it is optional:
 # if it is missing the panel still runs and only that one page is unusable.
@@ -133,11 +133,11 @@ if [ "$DO_DEPS" = 1 ]; then
     if command -v apt-get >/dev/null 2>&1; then
         export DEBIAN_FRONTEND=noninteractive
         apt-get update -qq
-        apt-get install -y -qq curl ca-certificates ffmpeg python3 sqlite3 yt-dlp xvfb \
-            || apt-get install -y -qq curl ca-certificates ffmpeg python3 sqlite3 xvfb
+        apt-get install -y -qq curl ca-certificates ffmpeg python3 python3-pip sqlite3 yt-dlp xvfb \
+            || apt-get install -y -qq curl ca-certificates ffmpeg python3 python3-pip sqlite3 xvfb
     elif command -v dnf >/dev/null 2>&1; then
-        dnf install -y curl ca-certificates ffmpeg python3 sqlite yt-dlp xvfb \
-            || dnf install -y curl ca-certificates ffmpeg python3 sqlite xvfb
+        dnf install -y curl ca-certificates ffmpeg python3 python3-pip sqlite yt-dlp xvfb \
+            || dnf install -y curl ca-certificates ffmpeg python3 python3-pip sqlite xvfb
     elif command -v yum >/dev/null 2>&1; then
         yum install -y curl ca-certificates ffmpeg python3 sqlite xvfb
         yum install -y yt-dlp 2>/dev/null || true
@@ -399,11 +399,15 @@ UNIT
                 python3 -m pip install --quiet playwright 2>/dev/null \
                     || warn "playwright could not be installed"
             fi
+            # --with-deps also installs the system libraries Chromium needs
+            # (libnss3, libatk, ...): without them it downloads but never starts.
             if ! PLAYWRIGHT_BROWSERS_PATH="$DIR/bin/playwright" \
+                 python3 -m playwright install --with-deps chromium >/dev/null 2>&1 &&
+               ! PLAYWRIGHT_BROWSERS_PATH="$DIR/bin/playwright" \
                  python3 -m playwright install chromium 2>/dev/null; then
                 warn "Chromium could not be downloaded for Playwright"
                 warn "  the browser will not open until it is:"
-                warn "  PLAYWRIGHT_BROWSERS_PATH=$DIR/bin/playwright python3 -m playwright install chromium"
+                warn "  PLAYWRIGHT_BROWSERS_PATH=$DIR/bin/playwright python3 -m playwright install --with-deps chromium"
             else
                 chown -R "$SVC_USER:$SVC_USER" "$DIR/bin/playwright" 2>/dev/null || true
             fi
