@@ -29,9 +29,9 @@
 set -euo pipefail
 
 # ── release this script installs (rewritten on every release) ──────────────
-VERSION_DEFAULT="2.7.34"
-SHA_PROD_DEFAULT="fa2ed01e1f9580fe1127a5061a0787627f52dbb517c703a3ceb18b2a53ab2ff1"
-SHA_TRIAL_DEFAULT="a763301494d54d41475126036e9e38b671c75c053e8475b014d23d11b6bebf94"
+VERSION_DEFAULT="2.7.35"
+SHA_PROD_DEFAULT="0d76d9ca7f526ca816ff47dd25be5685a569eeb329d66e7052e0a0c5c226f210"
+SHA_TRIAL_DEFAULT="f965908d842a34ca23a1a3d13256d8db7589f990cb40dfe9e2c9acb8abc99f26"
 # The YouTube-login helper is a separate Python service the panel proxies to
 # on loopback. It is pinned by checksum like the binary, but it is optional:
 # if it is missing the panel still runs and only that one page is unusable.
