@@ -29,9 +29,9 @@
 set -euo pipefail
 
 # ── release this script installs (rewritten on every release) ──────────────
-VERSION_DEFAULT="2.7.95"
-SHA_PROD_DEFAULT="15bc393fe1c24a526bb4213494e511b888169a4d1f0d06e2f648f4f33393092d"
-SHA_TRIAL_DEFAULT="984b5a55e8ed9460a01be4da13e49e7ecfacf7a257bf595599cc9a333a6ccd7f"
+VERSION_DEFAULT="2.7.96"
+SHA_PROD_DEFAULT="6e90b687a00beb87e0ccc66de4b6bf203e9da14302f11ba7cdcb6b5afe33342e"
+SHA_TRIAL_DEFAULT="d3b2696742dd23950aaa680696bb49d1962d296a53bee011abfa575454abfa35"
 # The YouTube-login helper is a separate Python service the panel proxies to
 # on loopback. It is pinned by checksum like the binary, but it is optional:
 # if it is missing the panel still runs and only that one page is unusable.
@@ -339,7 +339,7 @@ Environment=IPTV_YTLOGIN_PORT=$YTLOGIN_PORT
 # brings it back on the new build.
 Restart=always
 RestartSec=3
-LimitNOFILE=65536
+LimitNOFILE=1048576
 NoNewPrivileges=true
 PrivateTmp=true
 UMask=0077
